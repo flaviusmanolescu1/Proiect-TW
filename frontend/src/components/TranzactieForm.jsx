@@ -3,10 +3,20 @@ import { TIPURI } from "../constants.js";
 import styles from "./TranzactieForm.module.css";
 
 const TITLU_MAX = 100;
+const GOL = { titlu: "", tip: "cheltuiala", categorie_id: null, achitat: false };
 
-export default function TranzactieForm({ onAdd }) {
-  const [titlu, setTitlu] = useState("");
-  const [tip, setTip] = useState("cheltuiala");
+export default function TranzactieForm({
+  categorii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă tranzacția",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [titlu, setTitlu] = useState(initial.titlu);
+  const [tip, setTip] = useState(initial.tip);
+  const [categorieId, setCategorieId] = useState(initial.categorie_id);
+  const [achitat, setAchitat] = useState(initial.achitat);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -29,9 +39,18 @@ export default function TranzactieForm({ onAdd }) {
     setTrimite(true);
 
     try {
-      await onAdd({ titlu: titlu.trim(), tip, achitat: false });
-      setTitlu("");
-      setTip("cheltuiala");
+      await onSubmit({
+        titlu: titlu.trim(),
+        tip,
+        categorie_id: categorieId,
+        achitat,
+      });
+      if (resetDupaSalvare) {
+        setTitlu(GOL.titlu);
+        setTip(GOL.tip);
+        setCategorieId(GOL.categorie_id);
+        setAchitat(GOL.achitat);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -69,6 +88,36 @@ export default function TranzactieForm({ onAdd }) {
         </select>
       </label>
 
+      <label>
+        Categorie
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">Fără categorie</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={achitat}
+            onChange={(e) => setAchitat(e.target.checked)}
+            data-testid="form-achitat"
+          />
+          Achitat (Finalizat)
+        </label>
+      )}
+
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
@@ -76,7 +125,7 @@ export default function TranzactieForm({ onAdd }) {
       )}
 
       <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
-        {trimite ? "Se salvează..." : "Adaugă tranzacția"}
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

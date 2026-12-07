@@ -28,6 +28,9 @@ export default function TranzactieCard({ tranzactie, onToggle, onDelete }) {
           <span className={`badge badge-${tranzactie.tip}`}>
             {ETICHETE_TIP[tranzactie.tip] || tranzactie.tip}
           </span>
+           {tranzactie.categorie_nume && (
+            <span className={styles.categorie}>{tranzactie.categorie_nume}</span>
+          )}
         </div>
       </div>
 

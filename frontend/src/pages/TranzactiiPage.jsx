@@ -4,6 +4,7 @@ import TranzactieForm from "../components/TranzactieForm.jsx";
 import {
   createTranzactie,
   deleteTranzactie,
+  fetchCategorii,
   fetchTranzactii,
   updateTranzactie,
 } from "../api.js";
@@ -11,6 +12,7 @@ import styles from "./TranzactiiPage.module.css";
 
 export default function TranzactiiPage() {
   const [tranzactii, setTranzactii] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -19,8 +21,14 @@ export default function TranzactiiPage() {
 
     async function load() {
       try {
-        const data = await fetchTranzactii();
-        if (!ignore) setTranzactii(data);
+        const [dateTranzactii, dateCategorii] = await Promise.all([
+          fetchTranzactii(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setTranzactii(dateTranzactii);
+          setCategorii(dateCategorii);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -37,7 +45,7 @@ export default function TranzactiiPage() {
 
   async function handleAdd(tranzactie) {
     const creata = await createTranzactie(tranzactie);
-    setTranzactii((prev) => [...prev, creata]);
+    setTranzactii((prev) => [creata, ...prev]);
   }
 
   async function handleToggle(id) {
@@ -69,7 +77,7 @@ export default function TranzactiiPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adaugă tranzacție</h2>
-        <TranzactieForm onAdd={handleAdd} />
+        <TranzactieForm categorii={categorii} onSubmit={handleAdd} />
       </section>
 
       <section className="panel">
@@ -87,7 +95,7 @@ export default function TranzactiiPage() {
 
         {error && (
           <p className="error" data-testid="error">
-            Nu am putut încărca datele: {error}. Rulează <code>npm run api</code>?
+            {error}
           </p>
         )}
 
