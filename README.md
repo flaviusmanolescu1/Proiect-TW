@@ -81,3 +81,5 @@ task. Editing is done on the detail page.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
+
